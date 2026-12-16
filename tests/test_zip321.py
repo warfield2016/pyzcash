@@ -98,3 +98,9 @@ def test_memo_on_transparent():
     addr = ZcashAddress.parse("t3Vz22vK5z2LcKEdg16Yv4FFneEL1zg9ojd")
     with pytest.raises(ValueError, match="memo"):
         Payment(addr, 100_000_000, memo=b"test")
+
+
+def test_uri_without_amount_is_reported():
+    address = UnifiedSpendingKey.from_seed(bytes(range(32)), Network.Main).default_address().encode()
+    with pytest.raises(Zip321Error, match="no amount"):
+        TransactionRequest.from_uri(f"zcash:{address}")

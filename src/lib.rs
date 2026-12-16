@@ -236,22 +236,25 @@ impl Payment {
             None => None,
         };
         RawPayment::new(
-            addr, amount, memo,
+            addr, Some(amount), memo,
             self.label_str.clone(),
             self.message_str.clone(),
             vec![],
         )
-        .ok_or_else(|| PyValueError::new_err("cannot attach memo to transparent address"))
+        .map_err(|e| PyValueError::new_err(format!("{}", e)))
     }
 
-    fn from_raw(p: &RawPayment) -> Self {
-        Payment {
+    fn from_raw(p: &RawPayment) -> PyResult<Self> {
+        let amount = p
+            .amount()
+            .ok_or_else(|| Zip321Error::new_err("payment request has no amount"))?;
+        Ok(Payment {
             address_encoded: p.recipient_address().encode(),
-            amount_zat: p.amount().into_u64(),
+            amount_zat: amount.into_u64(),
             memo_data: p.memo().map(|m| strip_memo_padding(m.as_slice())),
             label_str: p.label().cloned(),
             message_str: p.message().cloned(),
-        }
+        })
     }
 }
 
@@ -366,7 +369,7 @@ impl TransactionRequest {
             .payments()
             .values()
             .map(Payment::from_raw)
-            .collect();
+            .collect::<PyResult<_>>()?;
         Ok(TransactionRequest { payments_list })
     }
 
@@ -392,7 +395,8 @@ impl TransactionRequest {
     fn total(&self) -> PyResult<u64> {
         let total = self.build_raw()?
             .total()
-            .map_err(|e| PyValueError::new_err(format!("balance error: {}", e)))?;
+            .map_err(|e| PyValueError::new_err(format!("balance error: {}", e)))?
+            .ok_or_else(|| Zip321Error::new_err("payment request has no amount"))?;
         Ok(total.into_u64())
     }
 
@@ -473,11 +477,12 @@ pub struct UnifiedFullViewingKey {
 
 #[pymethods]
 impl UnifiedFullViewingKey {
-    fn encode(&self) -> String {
+    fn encode(&self) -> PyResult<String> {
         match self.net {
             NetworkType::Main => self.inner.encode(&MainNetwork),
             _ => self.inner.encode(&TestNetwork),
         }
+        .map_err(|e| KeyDerivationError::new_err(format!("{}", e)))
     }
 
     #[staticmethod]

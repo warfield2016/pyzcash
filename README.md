@@ -1,12 +1,14 @@
 # pyzcash
 
+[![CI](https://github.com/warfield2016/pyzcash/actions/workflows/ci.yml/badge.svg)](https://github.com/warfield2016/pyzcash/actions/workflows/ci.yml)
+
 Use Zcash from Python. Parse addresses, build payment links, and generate wallets, all backed by Zcash's official Rust crypto libraries.
 
 **Alpha quality.** The API will change.
 
 ## Install
 
-Requires a Rust toolchain and Python 3.9+.
+Requires Rust 1.91+ and Python 3.9+.
 
 ```
 pip install maturin
@@ -49,7 +51,7 @@ Thin Python layer over Zcash's official Rust libraries ([librustzcash](https://g
 - **zip321**: payment request URIs (the `zcash:...?amount=...` links)
 - **zcash_keys**: spending key and viewing key derivation
 
-Privacy first: key derivation produces shielded-only addresses (Orchard + Sapling), no transparent component.
+Privacy first: derived addresses are shielded only. They never include a transparent receiver.
 
 ## API
 
@@ -64,6 +66,15 @@ Privacy first: key derivation produces shielded-only addresses (Orchard + Saplin
 | `UnifiedAddress` | Inspect receiver types (Orchard, Sapling, transparent) |
 
 Exceptions: `PyZcashError` (base), `AddressParseError`, `Zip321Error`, `KeyDerivationError`.
+
+## Develop
+
+```
+pip install maturin pytest
+maturin develop && pytest
+```
+
+`Cargo.lock` is committed on purpose. The Zcash crates release often, and pinning them keeps the build reproducible.
 
 ## License
 
