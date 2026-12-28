@@ -10,6 +10,8 @@ Use Zcash from Python. Parse addresses, build payment links, and generate wallet
 
 Requires Rust 1.91+ and Python 3.9+.
 
+This project is not on PyPI. `pip install pyzcash` installs [a different project](https://pypi.org/project/pyzcash/) with the same name and a different API, so build this one from source:
+
 ```
 pip install maturin
 git clone https://github.com/warfield2016/pyzcash && cd pyzcash
